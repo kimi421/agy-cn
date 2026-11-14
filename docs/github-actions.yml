@@ -1,0 +1,21 @@
+name: Validate
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test JavaScript translation and request guards
+        run: node --test tests/translation.test.cjs tests/hook.test.cjs
+      - name: Test archive preparation and install/restore
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Check publication contents
+        run: python scripts/check-publication.py --tracked

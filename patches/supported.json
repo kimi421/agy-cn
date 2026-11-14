@@ -1,0 +1,7 @@
+{
+  "version": "2.32.1",
+  "platform": "win32-x64",
+  "originalAsarSha256": "5b493943e67e500638555315594d5b1acbc7a02e6dac3c786651921c1ee8519f",
+  "languageServerSha256": "65cdb8d132fc61056625081be7d07d4d22f57eba485de7edf0d24d98e77c891f",
+  "sourceUiSha256": "4c0a1ff5659e7dd92e6ad249a386c0dbce2c8e94b88522a2f366ff20b397081e"
+}
