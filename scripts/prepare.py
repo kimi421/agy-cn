@@ -105,13 +105,15 @@ def extract_ui(binary_path, expected_hash):
     raise ValueError("A matching, CRC-verified embedded main.js was not found")
 
 
-def build_scheme(original, source_hash, translated_hash):
+def build_scheme(original, source_hash, translated_hash, version):
     marker = "electron_1.protocol.registerSchemesAsPrivileged([\n"
     privilege = "        { scheme: 'agy-ui', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, codeCache: true } },\n"
     if original.count(marker) != 1 or not original.rstrip().endswith("}"):
         raise ValueError("Unsupported custom scheme module")
     hook = (ROOT / "patches/ui-hook.js").read_text(encoding="utf-8")
-    hook = hook.replace("__SOURCE_SHA__", source_hash).replace("__TRANSLATED_SHA__", translated_hash)
+    hook = (hook.replace("__SOURCE_SHA__", source_hash)
+            .replace("__TRANSLATED_SHA__", translated_hash)
+            .replace("__APP_VERSION__", version))
     patched = original.replace(marker, marker + privilege)
     end = patched.rfind("}")
     patched = patched[:end] + hook + patched[end:]
@@ -124,22 +126,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--install-dir", type=Path, default=Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Antigravity")
     parser.add_argument("--original-asar", type=Path, help="Use an existing unmodified backup if localization is already installed")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "releases/2.32.1")
+    parser.add_argument("--output-dir", type=Path, help="Defaults to releases/<Antigravity version>")
     args = parser.parse_args()
-    supported = json.loads((ROOT / "patches/supported.json").read_text(encoding="utf-8"))
+    supported_builds = json.loads((ROOT / "patches/supported.json").read_text(encoding="utf-8"))
     original_path = args.original_asar or args.install_dir / "resources/app.asar"
     binary_path = args.install_dir / "resources/bin/language_server.exe"
-    require_digest(file_digest(original_path), supported["originalAsarSha256"], "Original app.asar")
-    require_digest(file_digest(binary_path), supported["languageServerSha256"], "Language server")
     archive = original_path.read_bytes()
     header, data = read_asar(archive)
-    package = json.loads(read_entry(header, data, "package.json"))
-    if package["version"] != supported["version"]:
-        raise ValueError("Unsupported application version")
+    version = json.loads(read_entry(header, data, "package.json"))["version"]
+    asar_hash = digest(archive)
+    builds = [build for build in supported_builds if build["version"] == version]
+    if not builds:
+        versions = ", ".join(dict.fromkeys(build["version"] for build in supported_builds))
+        raise ValueError(f"Unsupported Antigravity version {version}. Reviewed versions: {versions}")
+    supported = next((build for build in builds if build["originalAsarSha256"] == asar_hash), None)
+    if supported is None:
+        raise ValueError(f"Original app.asar fingerprint mismatch for Antigravity {version}; restore an existing patch first or use a reviewed build")
+    require_digest(file_digest(binary_path), supported["languageServerSha256"], "Language server")
     node = shutil.which("node")
     if not node:
         raise ValueError("Node.js 22 or later must be installed and available on PATH")
-    output = args.output_dir.resolve()
+    output = (args.output_dir or ROOT / "releases" / version).resolve()
     output.mkdir(parents=True, exist_ok=True)
     source = extract_ui(binary_path, supported["sourceUiSha256"])
     source_path = output / "ui_main.original.js"
@@ -147,9 +154,10 @@ def main():
     scheme_bytes = read_entry(header, data, "dist/customScheme.js")
     (output / "customScheme.original.js").write_bytes(scheme_bytes)
     ui_path = output / "zh_cn_ui_main.js"
-    subprocess.run([node, str(ROOT / "scripts/translate.cjs"), str(source_path), str(ui_path), str(output / "translation-audit.json")], check=True)
+    subprocess.run([node, str(ROOT / "scripts/translate.cjs"), str(source_path), str(ui_path),
+                    str(output / "translation-audit.json"), version], check=True)
     translated_hash = file_digest(ui_path)
-    patched_scheme = build_scheme(scheme_bytes.decode("utf-8"), supported["sourceUiSha256"], translated_hash)
+    patched_scheme = build_scheme(scheme_bytes.decode("utf-8"), supported["sourceUiSha256"], translated_hash, version)
     scheme_path = output / "customScheme.patched.js"
     scheme_path.write_bytes(patched_scheme)
     for generated in (ui_path, scheme_path):

@@ -1,8 +1,8 @@
 {
   "name": "agy-cn",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Source-only Chinese localization adapter for Antigravity Desktop 2.32.1 on Windows",
+  "description": "Chinese localization adapter for Antigravity Desktop on Windows",
   "license": "MIT",
   "engines": { "node": ">=22" },
   "scripts": {

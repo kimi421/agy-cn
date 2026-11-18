@@ -10,9 +10,10 @@ const source = Buffer.from('original synthetic UI');
 const translated = Buffer.from('translated synthetic UI');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const template = fs.readFileSync(path.join(__dirname, '../patches/ui-hook.js'), 'utf8')
+  .replaceAll('__APP_VERSION__', '2.33.0')
   .replace('__SOURCE_SHA__', hash(source)).replace('__TRANSLATED_SHA__', hash(translated));
 
-function load({ version = '2.32.1', bundle = translated, responseBody = source, requestFails = false } = {}) {
+function load({ version = '2.33.0', bundle = translated, responseBody = source, requestFails = false } = {}) {
   const state = { handlers: new Map(), fetches: 0 };
   const electron = {
     app: { getVersion: () => version, getPath: () => '/synthetic-profile' },
@@ -59,7 +60,7 @@ test('only a fingerprinted loopback main.js is redirected and served', async () 
   assert.equal((await serve({ method: 'POST', url: 'agy-ui://bundle/main.js' })).status, 404);
 });
 test('changed version, missing translation, or bad translation disables localization', () => {
-  for (const options of [{ version: '2.32.2' }, { bundle: null }, { bundle: Buffer.from('modified') }]) {
+  for (const options of [{ version: '2.32.1' }, { bundle: null }, { bundle: Buffer.from('modified') }]) {
     assert.equal(load(options).redirect, undefined);
   }
 });

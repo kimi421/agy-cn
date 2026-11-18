@@ -1,6 +1,6 @@
 # 贡献指南
 
-翻译词库位于 `translations/ui.json`，显示位置筛选和 2.32.1 专用处理位于 `scripts/translate.cjs`。
+翻译词库位于 `translations/ui.json`，显示位置筛选和各版本的界面配置位于 `scripts/translate.cjs`。
 
 修改翻译时，请保留变量、快捷键和占位符。不要全局替换页面标识、协议字段、枚举值或用户内容。先运行 Node.js 和 Python 测试，再在本机生成补丁验证效果。
 

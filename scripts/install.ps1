@@ -3,16 +3,25 @@ param(
     [switch]$Restore,
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\Antigravity'),
     [string]$UserDataDir = (Join-Path $env:APPDATA 'Antigravity'),
-    [string]$BuildDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'releases\2.32.1')
+    [string]$BuildDir
 )
 $ErrorActionPreference = 'Stop'
 $InstallDir = [IO.Path]::GetFullPath($InstallDir)
 $UserDataDir = [IO.Path]::GetFullPath($UserDataDir)
+if (-not $BuildDir) {
+    $version = (Get-Item -LiteralPath (Join-Path $InstallDir 'Antigravity.exe')).VersionInfo.FileVersion
+    if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Could not identify the installed Antigravity version.' }
+    $BuildDir = Join-Path (Split-Path -Parent $PSScriptRoot) "releases\$version"
+}
 $BuildDir = [IO.Path]::GetFullPath($BuildDir)
 $targetAsar = Join-Path $InstallDir 'resources\app.asar'
 $targetUi = Join-Path $UserDataDir 'zh_cn_ui_main.js'
 $statePath = Join-Path $BuildDir 'install-state.json'
-$manifest = Get-Content -LiteralPath (Join-Path $BuildDir 'patch-manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$manifestPath = Join-Path $BuildDir 'patch-manifest.json'
+if (-not (Test-Path -LiteralPath $manifestPath)) {
+    throw "No patch manifest for this installation: $manifestPath"
+}
+$manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 function Get-Sha256([string]$File) {
     $stream = [IO.File]::OpenRead($File)
     $algorithm = [Security.Cryptography.SHA256]::Create()

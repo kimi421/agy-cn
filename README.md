@@ -1,14 +1,14 @@
 # AGY-CN
 
-Antigravity Desktop **2.32.1 / Windows x64** 中文界面适配，采用 MIT 许可证开源。
+Antigravity Desktop **2.33.0、2.32.1 / Windows x64** 中文界面适配，采用 MIT 许可证开源。
 
 本项目在 [kakarotto-baroko/antigravity-2.0-zhcn](https://github.com/kakarotto-baroko/antigravity-2.0-zhcn) 的翻译词库基础上，为新版桌面客户端补充兼容性检查、显示文案替换和可恢复安装。
 
-目前覆盖 **173 类静态文案、437 处替换**，另外处理设置导航名称和首页问候语。已经在 2.32.1 上验证主界面和设置 → 外观页面；少量新版文案、在线建议和第三方内容仍为英文。
+2.33.0 翻译 **194 类文案、460 处显示文字**，另补充设置导航名称和首页问候语。新版覆盖 SSH 连接入口、拉取请求区和浏览器查找。部分新版提示、在线建议和第三方内容仍为英文。
 
 ## 支持范围
 
-- Windows 10/11 x64，Antigravity Desktop 2.32.1。
+- Windows 10/11 x64，Antigravity Desktop 2.33.0 或 2.32.1。
 - Python 3.8+、Node.js 22+，均已加入 PATH；Windows PowerShell 5.1+。
 - 仅接受 `patches/supported.json` 中登记的文件指纹。同版本不同构建也可能不兼容，此时会拒绝应用。
 - 尚未适配 macOS、Linux、其他客户端版本和远程工作区。
@@ -22,7 +22,7 @@ Antigravity Desktop **2.32.1 / Windows x64** 中文界面适配，采用 MIT 许
 https://github.com/kimi421/agy-cn
 
 先阅读仓库 README 和安装脚本，确认我的系统、Antigravity 安装位置、客户端版本及 Python/Node.js 环境。
-本项目目前只适配 Windows x64 的 Antigravity Desktop 2.32.1；必须通过仓库中的文件指纹校验，不能跳过校验或自行把未知构建标记为兼容。
+本项目适配 Windows x64 的 Antigravity Desktop，请以仓库 README 和 patches/supported.json 中列出的版本为准。补丁生成脚本会自动识别版本并校验文件指纹。版本或指纹不兼容时停止安装并说明原因。
 
 把仓库克隆到我可写的工作目录；已有同名目录时先检查其来源，不要覆盖我的文件。
 使用 python scripts/prepare.py 先在本地生成补丁。非默认安装目录用 --install-dir 指定，生成过程不要修改真实应用。
@@ -60,7 +60,7 @@ python scripts/prepare.py
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
 ```
 
-生成结果位于 `releases/2.32.1/`。`prepare.py` 不修改已安装应用；只有 `install.ps1` 会写入安装目录和用户数据目录中的汉化文件。
+生成结果位于 `releases/<客户端版本>/`。安装和恢复脚本按当前客户端版本选择对应目录。
 
 ### 非默认安装目录
 
@@ -83,7 +83,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1 -Restore
 
 使用自定义路径安装时，恢复也要传入同样的 `-InstallDir` 和 `-UserDataDir`。
 
-请保留整个 `releases/2.32.1/` 目录，其中保存了备份和安装记录。恢复前会校验当前应用与备份；如果应用已更新，脚本会停止，避免旧备份覆盖新版。
+请保留 `releases/<客户端版本>/`，其中保存了对应版本的备份和安装记录。恢复前会核对当前应用与备份的指纹。
 
 ## 实现方式
 

@@ -61,12 +61,13 @@ class PrepareTests(unittest.TestCase):
 
     def test_scheme_insertion_preserves_existing_logic(self):
         original = "const electron_1 = require('electron');\nfunction register() {\n    electron_1.protocol.registerSchemesAsPrivileged([\n    ]);\n}\nfunction handle() {\n    keepOriginalHandlers();\n}\n"
-        result = prepare.build_scheme(original, "0" * 64, "1" * 64).decode()
+        result = prepare.build_scheme(original, "0" * 64, "1" * 64, "2.33.0").decode()
         self.assertIn("keepOriginalHandlers();", result)
         self.assertIn("'agy-ui'", result)
         self.assertIn("0" * 64, result)
+        self.assertIn("getVersion() !== '2.33.0'", result)
         with self.assertRaises(ValueError):
-            prepare.build_scheme("different module", "0" * 64, "1" * 64)
+            prepare.build_scheme("different module", "0" * 64, "1" * 64, "2.33.0")
 
 
 if __name__ == "__main__":

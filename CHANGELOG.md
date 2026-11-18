@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-11-19
+
+- Support the reviewed Windows x64 build of Antigravity Desktop 2.33.0 alongside 2.32.1.
+- Translate 460 display strings across 194 source phrases in 2.33.0, including SSH entry points, pull requests, browser search, and appearance settings.
+- Select the patch and backup directory from the installed client version.
+
 ## 0.1.0 — 2026-11-14
 
 - Add Windows x64 Antigravity Desktop 2.32.1 compatibility with strict file fingerprints.

@@ -46,3 +46,25 @@ test('visible text changes while state, enum, and aria comparisons are preserved
     fs.rmSync(directory, { recursive: true });
   }
 });
+
+test('2.33.0 applies its own display profile and preserves command IDs', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-translation-233-'));
+  try {
+    const input = path.join(directory, 'input.js');
+    const output = path.join(directory, 'output.js');
+    const audit = path.join(directory, 'audit.json');
+    const updated = fixture.replace('La=I?', 'Qa=I?').replace('pb?.project?.name??bb', 'cb?.project?.name??tb')
+      .replace('function IQ(a){return mEb.get(a)??a}', 'const MIb=new Map();function $S(a){return MIb.get(a)??a}');
+    fs.writeFileSync(input, updated + '\nconst actions={"sshRemote.connectToHost":{label:"Connect to SSH Host…"}};');
+    const args = [path.join(__dirname, '../scripts/translate.cjs'), input, output, audit];
+    const result = spawnSync(process.execPath, [...args, '2.33.0'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const content = fs.readFileSync(output, 'utf8');
+    assert(content.includes('"sshRemote.connectToHost":{label:"连接到 SSH 主机…"}'));
+    assert(content.includes('function $S(a){var b=MIb.get(a)??a;'));
+    assert.notEqual(spawnSync(process.execPath, [...args, '2.32.1']).status, 0);
+  } finally {
+    for (const file of fs.readdirSync(directory)) fs.unlinkSync(path.join(directory, file));
+    fs.rmdirSync(directory);
+  }
+});

@@ -1,5 +1,5 @@
-    // Local Chinese UI patch for the reviewed 2.32.1 bundle only.
-    if (electron_1.app.getVersion() !== '2.32.1') return;
+    // Local Chinese UI patch for the reviewed __APP_VERSION__ bundle only.
+    if (electron_1.app.getVersion() !== '__APP_VERSION__') return;
     const zhFs = require('fs');
     const zhCrypto = require('crypto');
     const zhPath = require('path').join(electron_1.app.getPath('userData'), 'zh_cn_ui_main.js');

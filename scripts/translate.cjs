@@ -2,8 +2,26 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
 const acorn = require('../vendor/acorn/acorn.cjs');
-const [inputFile, outputFile, auditFile] = process.argv.slice(2);
-if (!inputFile || !outputFile || !auditFile) throw new Error('Usage: node scripts/translate.cjs INPUT OUTPUT AUDIT');
+const [inputFile, outputFile, auditFile, version = '2.32.1'] = process.argv.slice(2);
+if (!inputFile || !outputFile || !auditFile) throw new Error('Usage: node scripts/translate.cjs INPUT OUTPUT AUDIT [VERSION]');
+const profiles = {
+  '2.32.1': {
+    projectHeader: 'La=I?"Workspaces":\n"Projects"',
+    standaloneLabel: 'case "standalone":return"No Project";case "project":return pb?.project?.name??bb;',
+    displayHelpers: ['KTc', 'KOb', 'LOb'],
+    settingsResolver: 'IQ',
+    settingsLabelMap: 'mEb',
+  },
+  '2.33.0': {
+    projectHeader: 'Qa=I?"Workspaces":\n"Projects"',
+    standaloneLabel: 'case "standalone":return"No Project";case "project":return cb?.project?.name??tb;',
+    displayHelpers: ['g3c', 'xTb', 'yTb'],
+    settingsResolver: '$S',
+    settingsLabelMap: 'MIb',
+  },
+};
+if (!Object.hasOwn(profiles, version)) throw new Error('Unsupported translation profile: ' + version);
+const profile = profiles[version];
 const source = fs.readFileSync(inputFile, 'utf8');
 const dictionary = JSON.parse(fs.readFileSync(path.join(__dirname, '../translations/ui.json'), 'utf8'));
 const translations = new Map();
@@ -31,10 +49,27 @@ for (const [from, to] of Object.entries({
   'Which workspace the New Conversation button and keyboard shortcut start you in.': '新建对话按钮及快捷键默认使用的工作区。',
   'Ask before sensitive operations.': '执行敏感操作前询问。',
 })) translations.set(from, to);
+if (version === '2.33.0') {
+  for (const [from, to] of Object.entries({
+    Application: '应用', Contrast: '对比度', Font: '字体', 'Font Size': '字号',
+    'Advanced Settings': '高级设置', 'Appears larger on mobile': '在移动设备上显示得更大',
+    'Connect to SSH Host': '连接到 SSH 主机', 'Connect to SSH Host…': '连接到 SSH 主机…',
+    'SSH Host': 'SSH 主机', 'SSH Host…': 'SSH 主机…', 'Open SSH Host': '打开 SSH 主机',
+    'Stop SSH Server…': '停止 SSH 服务…', 'Switch to This Computer': '切换到本机',
+    'Search Hosts…': '搜索主机…', 'Pull Requests': '拉取请求',
+    'Create a project on a machine you reach over SSH. It opens in that host\'s own window.': '在通过 SSH 连接的机器上创建项目。项目会在该主机的独立窗口中打开。',
+    Find: '查找', 'Previous Match (Shift+Enter)': '上一个匹配项（Shift+Enter）',
+    'Next Match (Enter)': '下一个匹配项（Enter）',
+    'Search or enter a URL': '搜索或输入网址', 'Search tabs, files and more': '搜索标签页、文件等',
+    'Create a new workspace from your first message.': '根据第一条消息创建新工作区。',
+    'Start without a workspace, for general questions.': '不使用工作区，直接提出一般问题。',
+    'Reuse your last workspace.': '沿用上次的工作区。',
+  })) translations.set(from, to);
+}
 const reviewedDisplayValues = new Set(['No conversations yet']);
 const reviewedDisplaySnippets = [
-  'La=I?"Workspaces":\n"Projects"',
-  'case "standalone":return"No Project";case "project":return pb?.project?.name??bb;',
+  profile.projectHeader,
+  profile.standaloneLabel,
 ];
 const reviewedRanges = reviewedDisplaySnippets.map(snippet => {
   const start = source.indexOf(snippet);
@@ -76,8 +111,8 @@ function isVisible(node, ancestors) {
     } else if (parent.type === 'BinaryExpression' && parent.operator === '+') {
       // A static part of a rendered string.
     } else if (parent.type === 'ReturnStatement' &&
-      ancestors.some(ancestor => ancestor.type === 'FunctionDeclaration' && ['KTc', 'KOb', 'LOb'].includes(ancestor.id.name))) {
-      // Reviewed in 2.32.1: this helper returns only the chat input placeholder.
+      ancestors.some(ancestor => ancestor.type === 'FunctionDeclaration' && profile.displayHelpers.includes(ancestor.id.name))) {
+      // The reviewed helpers return chat placeholders or workspace labels and descriptions.
       return true;
     } else {
       return false;
@@ -133,10 +168,12 @@ const screenLabels = {
   Running: '运行中', 'Project General': '项目常规', 'Project Folders': '项目文件夹',
   'Project Agent': '项目智能体', 'Give Feedback': '提供反馈',
 };
-const originalResolver = 'function IQ(a){return mEb.get(a)??a}';
+const resolverStart = 'function ' + profile.settingsResolver + '(a){';
+const resolveLabel = profile.settingsLabelMap + '.get(a)??a';
+const originalResolver = resolverStart + 'return ' + resolveLabel + '}';
 if (translated.split(originalResolver).length !== 2) throw new Error('Settings label resolver changed.');
 translated = translated.replace(originalResolver,
-  `function IQ(a){var b=mEb.get(a)??a;return new Map(${JSON.stringify(Object.entries(screenLabels))}).get(b)??b}`);
+  resolverStart + 'var b=' + resolveLabel + ';return new Map(' + JSON.stringify(Object.entries(screenLabels)) + ').get(b)??b}');
 const greetings = {
   '`Good to see you, ${a}. What\'s next?`': '`很高兴见到你，${a}。接下来做些什么？`',
   '`Welcome back, ${a}. Where should we pick up?`': '`欢迎回来，${a}。从哪里继续？`',
