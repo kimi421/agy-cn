@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-02
+
+- Support Antigravity Desktop 2.37.0 for Windows x64 and retain 2.33.0 and 2.32.1 support.
+- Translate 477 display strings, including model usage, plan upgrade prompts, and keybinding schemes. Preserve the settings option that renames Projects to Workspaces.
+- Allow installation and restoration after the desktop and language server have exited, even if recognized Sidecar SDK helpers are still running.
+
 ## 0.2.0 — 2026-11-19
 
 - Support the reviewed Windows x64 build of Antigravity Desktop 2.33.0 alongside 2.32.1.

@@ -1,14 +1,14 @@
 # AGY-CN
 
-Antigravity Desktop **2.33.0、2.32.1 / Windows x64** 中文界面适配，采用 MIT 许可证开源。
+Antigravity Desktop **2.37.0、2.33.0、2.32.1 / Windows x64** 中文界面适配，采用 MIT 许可证开源。
 
 本项目在 [kakarotto-baroko/antigravity-2.0-zhcn](https://github.com/kakarotto-baroko/antigravity-2.0-zhcn) 的翻译词库基础上，为新版桌面客户端补充兼容性检查、显示文案替换和可恢复安装。
 
-2.33.0 翻译 **194 类文案、460 处显示文字**，另补充设置导航名称和首页问候语。新版覆盖 SSH 连接入口、拉取请求区和浏览器查找。部分新版提示、在线建议和第三方内容仍为英文。
+2.37.0 翻译 **178 类文案、477 处显示文字**，包括模型选择器的升级提示、用量面板和快捷键方案。首页问候语和设置导航另有适配。部分新版提示、在线建议和第三方内容仍为英文。
 
 ## 支持范围
 
-- Windows 10/11 x64，Antigravity Desktop 2.33.0 或 2.32.1。
+- Windows 10/11 x64，Antigravity Desktop 2.37.0、2.33.0 或 2.32.1。
 - Python 3.8+、Node.js 22+，均已加入 PATH；Windows PowerShell 5.1+。
 - 仅接受 `patches/supported.json` 中登记的文件指纹。同版本不同构建也可能不兼容，此时会拒绝应用。
 - 尚未适配 macOS、Linux、其他客户端版本和远程工作区。

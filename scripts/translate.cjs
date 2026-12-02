@@ -19,6 +19,14 @@ const profiles = {
     settingsResolver: '$S',
     settingsLabelMap: 'MIb',
   },
+  '2.37.0': {
+    projectHeader: 'wb=U?"Workspaces":"Projects"',
+    standaloneLabel: 'case "standalone":return"No Project";case "project":return Fb?.project?.name??Jc;',
+    displayHelpers: ['ppd', 'Xec', 'Yec'],
+    settingsResolver: 'LW',
+    settingsParameters: 'a,{renameProjectsToWorkspaces:b=!1}={}',
+    settingsLabelExpression: 'b&&a==="Projects"?"Workspaces":i9b.get(a)??a',
+  },
 };
 if (!Object.hasOwn(profiles, version)) throw new Error('Unsupported translation profile: ' + version);
 const profile = profiles[version];
@@ -49,7 +57,7 @@ for (const [from, to] of Object.entries({
   'Which workspace the New Conversation button and keyboard shortcut start you in.': '新建对话按钮及快捷键默认使用的工作区。',
   'Ask before sensitive operations.': '执行敏感操作前询问。',
 })) translations.set(from, to);
-if (version === '2.33.0') {
+if (version === '2.33.0' || version === '2.37.0') {
   for (const [from, to] of Object.entries({
     Application: '应用', Contrast: '对比度', Font: '字体', 'Font Size': '字号',
     'Advanced Settings': '高级设置', 'Appears larger on mobile': '在移动设备上显示得更大',
@@ -64,6 +72,20 @@ if (version === '2.33.0') {
     'Create a new workspace from your first message.': '根据第一条消息创建新工作区。',
     'Start without a workspace, for general questions.': '不使用工作区，直接提出一般问题。',
     'Reuse your last workspace.': '沿用上次的工作区。',
+  })) translations.set(from, to);
+}
+if (version === '2.37.0') {
+  for (const [from, to] of Object.entries({
+    Usage: '用量', 'View Usage': '查看用量', 'View Plans': '查看套餐',
+    'Upgrade for access': '升级以使用', 'Upgrade to AI Ultra': '升级至 AI Ultra',
+    'Higher limits on AI Pro': 'AI Pro 提供更高用量上限',
+    'Higher limits on AI Ultra': 'AI Ultra 提供更高用量上限',
+    'Upgrade for highest rate limits': '升级以获得最高速率上限',
+    'Start paid Pro for Argon & Neon': '订阅付费 Pro 即可使用 Argon 和 Neon',
+    'Keybinding Scheme': '快捷键方案',
+    'Manage your keybinding scheme and customize shortcuts in VS Code.': '管理快捷键方案，并在 VS Code 中自定义快捷键。',
+    'Choose between non-colliding VS Code defaults or standalone Antigravity chords.': '选择不与现有按键冲突的 VS Code 默认方案，或 Antigravity 的独立组合键方案。',
+    Marketplace: '市场', Installed: '已安装',
   })) translations.set(from, to);
 }
 const reviewedDisplayValues = new Set(['No conversations yet']);
@@ -85,6 +107,9 @@ const uiProperties = new Set([
   'confirmLabel', 'cancelLabel', 'header', 'heading', 'alt',
   'noConversations', 'noMatches', 'noArchived', 'displayName', 'shortDisplayName', 'shortDescription',
 ]);
+if (version === '2.37.0') {
+  for (const property of ['buttonText', 'accessText', 'planSubtitle', 'subtitle']) uiProperties.add(property);
+}
 function isCreateElement(node) {
   return node?.type === 'CallExpression' && node.callee.type === 'MemberExpression' &&
     node.callee.property.name === 'createElement';
@@ -168,12 +193,15 @@ const screenLabels = {
   Running: '运行中', 'Project General': '项目常规', 'Project Folders': '项目文件夹',
   'Project Agent': '项目智能体', 'Give Feedback': '提供反馈',
 };
-const resolverStart = 'function ' + profile.settingsResolver + '(a){';
-const resolveLabel = profile.settingsLabelMap + '.get(a)??a';
+if (version === '2.37.0') Object.assign(screenLabels, { Projects: '项目', Workspaces: '工作区' });
+const resolverStart = 'function ' + profile.settingsResolver + '(' + (profile.settingsParameters ?? 'a') + '){';
+const resolveLabel = profile.settingsLabelExpression ?? profile.settingsLabelMap + '.get(a)??a';
+const labelVariable = profile.settingsParameters ? 'agyLabel' : 'b';
 const originalResolver = resolverStart + 'return ' + resolveLabel + '}';
 if (translated.split(originalResolver).length !== 2) throw new Error('Settings label resolver changed.');
 translated = translated.replace(originalResolver,
-  resolverStart + 'var b=' + resolveLabel + ';return new Map(' + JSON.stringify(Object.entries(screenLabels)) + ').get(b)??b}');
+  resolverStart + 'var ' + labelVariable + '=' + resolveLabel + ';return new Map(' +
+  JSON.stringify(Object.entries(screenLabels)) + ').get(' + labelVariable + ')??' + labelVariable + '}');
 const greetings = {
   '`Good to see you, ${a}. What\'s next?`': '`很高兴见到你，${a}。接下来做些什么？`',
   '`Welcome back, ${a}. Where should we pick up?`': '`欢迎回来，${a}。从哪里继续？`',

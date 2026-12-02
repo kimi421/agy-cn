@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const vm = require('node:vm');
 
 // Handwritten source: no Antigravity application files are shipped as fixtures.
 const fixture = [
@@ -63,6 +64,32 @@ test('2.33.0 applies its own display profile and preserves command IDs', () => {
     assert(content.includes('"sshRemote.connectToHost":{label:"连接到 SSH 主机…"}'));
     assert(content.includes('function $S(a){var b=MIb.get(a)??a;'));
     assert.notEqual(spawnSync(process.execPath, [...args, '2.32.1']).status, 0);
+  } finally {
+    for (const file of fs.readdirSync(directory)) fs.unlinkSync(path.join(directory, file));
+    fs.rmdirSync(directory);
+  }
+});
+
+test('2.37.0 preserves the settings rename option and translates model usage text', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-translation-237-'));
+  try {
+    const input = path.join(directory, 'input.js');
+    const output = path.join(directory, 'output.js');
+    const audit = path.join(directory, 'audit.json');
+    const updated = fixture.replace('La=I?"Workspaces":\n"Projects"', 'wb=U?"Workspaces":"Projects"')
+      .replace('const I=false', 'const U=false')
+      .replace('pb?.project?.name??bb', 'Fb?.project?.name??Jc')
+      .replace('function IQ(a){return mEb.get(a)??a}',
+        'const i9b=new Map();function LW(a,{renameProjectsToWorkspaces:b=!1}={}){return b&&a==="Projects"?"Workspaces":i9b.get(a)??a}');
+    fs.writeFileSync(input, updated + '\nconst plan={id:"g1-pro-tier",buttonText:"Upgrade to AI Ultra",accessText:"Upgrade for access"};');
+    const args = [path.join(__dirname, '../scripts/translate.cjs'), input, output, audit, '2.37.0'];
+    const result = spawnSync(process.execPath, args, { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const content = fs.readFileSync(output, 'utf8');
+    assert(content.includes('id:"g1-pro-tier",buttonText:"升级至 AI Ultra",accessText:"升级以使用"'));
+    const resolverLine = content.split('\n').find(line => line.startsWith('const i9b='));
+    const resolved = vm.runInNewContext(resolverLine + ';[LW("Projects"), LW("Projects", {renameProjectsToWorkspaces:true}), LW("custom-id")]');
+    assert.deepEqual(Array.from(resolved), ['项目', '工作区', 'custom-id']);
   } finally {
     for (const file of fs.readdirSync(directory)) fs.unlinkSync(path.join(directory, file));
     fs.rmdirSync(directory);

@@ -34,8 +34,19 @@ function Assert-Hash([string]$File, [string]$Expected) {
     }
 }
 function Assert-Closed {
+    $appExe = Join-Path $InstallDir 'Antigravity.exe'
+    $serverExe = Join-Path $InstallDir 'resources\bin\language_server.exe'
+    $server = Get-Process -Name language_server -ErrorAction SilentlyContinue | Where-Object Path -ieq $serverExe
+    if ($server) { throw 'Save your work and fully exit Antigravity, including its tray icon, before continuing.' }
+    $exe = [regex]::Escape($appExe)
+    $sidecarLoader = '^\s*(?:"' + $exe + '"|' + $exe + ')\s+--import(?:=|\s+)"?file:///[^\s"]*/sidecar_sdk/[^\s"]*register_loader\.js"?(?:\s|$)'
     $running = @(Get-Process -Name Antigravity -ErrorAction SilentlyContinue | Where-Object {
-        $_.Path -ieq (Join-Path $InstallDir 'Antigravity.exe')
+        if ($_.Path -ine $appExe) { return $false }
+        if ($_.MainWindowHandle -ne 0) { return $true }
+        # The Sidecar SDK runs Node through Antigravity.exe and can outlive the desktop.
+        # Treat an unrecognized or unreadable process as a running desktop client.
+        $commandLine = (Get-CimInstance -ClassName Win32_Process -Filter "ProcessId=$($_.Id)" -ErrorAction SilentlyContinue).CommandLine
+        return $commandLine -notmatch $sidecarLoader
     })
     if ($running.Count) { throw 'Save your work and fully exit Antigravity, including its tray icon, before continuing.' }
 }
