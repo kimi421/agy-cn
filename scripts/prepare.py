@@ -114,6 +114,12 @@ def build_scheme(original, source_hash, translated_hash, version):
     hook = (hook.replace("__SOURCE_SHA__", source_hash)
             .replace("__TRANSLATED_SHA__", translated_hash)
             .replace("__APP_VERSION__", version))
+    if version == "2.41.1":
+        # The bundled index appends the first eight digits of the script digest.
+        hook = hook.replace("https:", "http:").replace("require('https')", "require('http')")
+        hook = hook.replace("rejectUnauthorized: false, ", "")
+        hook = hook.replace("/main.js']", "/main.js*']")
+        hook = hook.replace(r"main\.js$/", r"main\.js(?:\?v=" + source_hash[:8] + r")?$/")
     patched = original.replace(marker, marker + privilege)
     end = patched.rfind("}")
     patched = patched[:end] + hook + patched[end:]

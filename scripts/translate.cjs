@@ -4,6 +4,17 @@ const { isDeepStrictEqual } = require('node:util');
 const acorn = require('../vendor/acorn/acorn.cjs');
 const [inputFile, outputFile, auditFile, version = '2.32.1'] = process.argv.slice(2);
 if (!inputFile || !outputFile || !auditFile) throw new Error('Usage: node scripts/translate.cjs INPUT OUTPUT AUDIT [VERSION]');
+// The reviewed 2.41.1 build ships its own locale catalogs and English fallback.
+if (version === '2.41.1') {
+  const source = fs.readFileSync(inputFile, 'utf8');
+  const anchor = 'dRe({enabled:MQe(T,()=>Y.then(vb=>vb.storageService)),appConfigLocale:window.__APP_CONFIG__?.locale||void 0})';
+  if (source.split(anchor).length !== 2) throw new Error('Expected a unique locale initializer');
+  const localized = source.replace(anchor, 'dRe({enabled:true,appConfigLocale:"zh-CN"})');
+  new (require('node:vm').Script)(localized);
+  fs.writeFileSync(outputFile, localized);
+  fs.writeFileSync(auditFile, JSON.stringify({version, locale: 'zh-CN', initializersChanged: 1}, null, 2));
+  return;
+}
 const profiles = {
   '2.32.1': {
     projectHeader: 'La=I?"Workspaces":\n"Projects"',

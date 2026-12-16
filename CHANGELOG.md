@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (2026-12-17)
+
+- Enable the bundled Simplified Chinese catalog on Antigravity Desktop 2.41.1 Windows x64 and verify versioned loopback scripts.
+
 ## 0.3.0 — 2026-12-02
 
 - Support Antigravity Desktop 2.37.0 for Windows x64 and retain 2.33.0 and 2.32.1 support.

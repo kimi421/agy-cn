@@ -95,3 +95,22 @@ test('2.37.0 preserves the settings rename option and translates model usage tex
     fs.rmdirSync(directory);
   }
 });
+
+test('2.41.1 selects the native Chinese catalog only for a unique initializer', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-locale-'));
+  try {
+    const input = path.join(dir, 'input.js');
+    const output = path.join(dir, 'output.js');
+    const init = 'dRe({enabled:MQe(T,()=>Y.then(vb=>vb.storageService)),appConfigLocale:window.__APP_CONFIG__?.locale||void 0})';
+    const run = () => spawnSync(process.execPath, [path.join(__dirname, '../scripts/translate.cjs'), input, output, path.join(dir, 'audit.json'), '2.41.1']);
+    fs.writeFileSync(input, init);
+    assert.equal(run().status, 0);
+    assert.equal(fs.readFileSync(output, 'utf8'), 'dRe({enabled:true,appConfigLocale:"zh-CN"})');
+    for (const bad of ['other()', init + ';' + init]) {
+      fs.writeFileSync(input, bad);
+      assert.notEqual(run().status, 0);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
+});

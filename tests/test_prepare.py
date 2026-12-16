@@ -11,6 +11,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import prepare
 
 
+class LocaleHookTests(unittest.TestCase):
+    def test_versioned_local_script(self):
+        original = "electron_1.protocol.registerSchemesAsPrivileged([\n]);\nfunction register() {}"
+        hook = prepare.build_scheme(original, "2247c7df" + "0" * 56, "1" * 64, "2.41.1").decode()
+        self.assertIn("http://127.0.0.1:*/main.js*", hook)
+        self.assertIn(r"main\.js(?:\?v=2247c7df)?$/", hook)
+        self.assertIn("require('http').get", hook)
+
+
 def archive_fixture():
     header = {"files": {
         "module.js": {"offset": "0", "size": 3},

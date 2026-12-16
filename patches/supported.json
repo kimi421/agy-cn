@@ -19,5 +19,12 @@
     "originalAsarSha256": "7781b2aa00300902a2a3e2e5f6722eedc32216c290f426b47b767c7ce8c08e5f",
     "languageServerSha256": "777e6d1cce5c93a9802d6dd47d708e330bbe1526cbc0b6a57db2b3cc0bf3023c",
     "sourceUiSha256": "110e74988a8684d678b77d2bdea5ac2c49da0759a1cf051761ad05000af613a6"
+  },
+  {
+    "version": "2.41.1",
+    "platform": "win32-x64",
+    "originalAsarSha256": "e9b27e4583b0809d7a9b209b09553bb65b31beb0e8b9ebc1857ca0a85fe1f123",
+    "languageServerSha256": "2785daf651946782e1831d1ca6e4ad27ade7ce709c6a31a6cdfd430d3259f9e8",
+    "sourceUiSha256": "2247c7df07f9863acd02d892f42d6f7510dca8bd547743c2d544a5f427185565"
   }
 ]

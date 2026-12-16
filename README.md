@@ -1,14 +1,16 @@
 # AGY-CN
 
-Antigravity Desktop **2.37.0、2.33.0、2.32.1 / Windows x64** 中文界面适配，采用 MIT 许可证开源。
+Antigravity Desktop **2.41.1、2.37.0、2.33.0、2.32.1 / Windows x64** 中文界面适配，采用 MIT 许可证开源。
 
 本项目在 [kakarotto-baroko/antigravity-2.0-zhcn](https://github.com/kakarotto-baroko/antigravity-2.0-zhcn) 的翻译词库基础上，为新版桌面客户端补充兼容性检查、显示文案替换和可恢复安装。
+
+2.41.1 启用客户端内置的简体中文语言包，缺失的翻译可能回退到英文。恢复后使用客户端默认语言。
 
 2.37.0 翻译 **178 类文案、477 处显示文字**，包括模型选择器的升级提示、用量面板和快捷键方案。首页问候语和设置导航另有适配。部分新版提示、在线建议和第三方内容仍为英文。
 
 ## 支持范围
 
-- Windows 10/11 x64，Antigravity Desktop 2.37.0、2.33.0 或 2.32.1。
+- Windows 10/11 x64，Antigravity Desktop 2.41.1、2.37.0、2.33.0 或 2.32.1。
 - Python 3.8+、Node.js 22+，均已加入 PATH；Windows PowerShell 5.1+。
 - 仅接受 `patches/supported.json` 中登记的文件指纹。同版本不同构建也可能不兼容，此时会拒绝应用。
 - 尚未适配 macOS、Linux、其他客户端版本和远程工作区。
@@ -88,9 +90,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1 -Restore
 ## 实现方式
 
 - 从使用者本机语言服务器的嵌入 ZIP 中提取界面，验证 CRC 和 SHA-256。
-- 使用 JavaScript 语法树识别显示文字，保留页面标识、枚举值和 aria 属性比较；替换后重新解析并比对词法单元。
+- 2.41.1 仅替换唯一的语言初始化调用并检查语法。旧版使用 JavaScript 语法树识别显示文字，保留页面标识、枚举值和 aria 属性比较；替换后重新解析并比对词法单元。
 - 在原 `customScheme.js` 上追加汉化协议和定向请求处理，保留新版已有的插件代理、图标等代码。
-- 只在默认会话处理 `https://127.0.0.1:<port>/main.js`。运行时再次校验原始界面和中文文件指纹，不匹配时使用原界面。
+- 只处理默认会话中 127.0.0.1 的 /main.js。2.41.1 使用 HTTP，允许附带匹配脚本指纹的版本参数，旧版使用 HTTPS。运行时再次校验原始界面和中文文件指纹，不匹配时使用原界面。
 - 不关闭自动更新。客户端更新可能覆盖汉化，需要按新版本重新适配。
 
 本仓库只发布汉化源码、词库、依赖和测试。应用原始文件、生成的完整界面文件、备份、运行日志、账号资料和本机截图均不包含在 GitHub 仓库或源码发布包中。
